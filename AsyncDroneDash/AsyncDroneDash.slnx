@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="DroneDash.App/DroneDash.App.csproj" />
+  <Project Path="DroneDash.ControlTower/DroneDash.ControlTower.csproj" />
+  <Project Path="DroneDash.Shared/DroneDash.Shared.csproj" />
+</Solution>
