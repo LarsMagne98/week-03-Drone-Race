@@ -9,17 +9,17 @@ public class ThreadSimulator
         int mainThreadId = Environment.CurrentManagedThreadId;
         Console.WriteLine($"--- Starter Del A: Thread Race (Hovedtråd #{mainThreadId}) ---\n");
 
-        var drones = new List<(DroneModel Drone, ConsoleColor Color)>
+        var drones = new List<DroneModel>
         {
-            (new DroneModel("Alpha-1", maxCheckpoints: 5, delayMs: 400), ConsoleColor.Blue),
-            (new DroneModel("Beta-2",  maxCheckpoints: 5, delayMs: 250), ConsoleColor.Yellow),
-            (new DroneModel("Gamma-3", maxCheckpoints: 5, delayMs: 600), ConsoleColor.Green)
+            new DroneModel("Alpha-1", maxCheckpoints: 5, delayMs: 400),
+            new DroneModel("Beta-2",  maxCheckpoints: 5, delayMs: 250),
+            new DroneModel("Gamma-3", maxCheckpoints: 5, delayMs: 600),
         };
 
         var threads = new List<Thread>();
         foreach (var item in drones)
         {
-            var thread = new Thread(() => FlyDroneSync(item.Drone, item.Color));
+            var thread = new Thread(() => FlyDroneSync(item));
             threads.Add(thread);
         }
 
@@ -33,28 +33,25 @@ public class ThreadSimulator
             thread.Join();
         }
 
-        Console.ResetColor();
         Console.WriteLine($"\n--- Alle droner ferdige! (Hovedtråd #{mainThreadId} avslutter Del A) ---");
     }
 
-    private void FlyDroneSync(DroneModel drone, ConsoleColor color)
+    private void FlyDroneSync(DroneModel drone)
     {
         int threadId = Environment.CurrentManagedThreadId;
-        LogWithColor($"[{drone.Name}] (Tråd #{threadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.", color);
+        LogWithColor($"[{drone.Name}] (Tråd #{threadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.");
 
         for (int checkpoint = 1; checkpoint <= drone.MaxCheckpoints; checkpoint++)
         {
             Thread.Sleep(drone.DelayMs);
-            LogWithColor($"[{drone.Name}] (Tråd #{threadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}", color);
+            LogWithColor($"[{drone.Name}] (Tråd #{threadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}");
         }
 
-        LogWithColor($"[{drone.Name}] (Tråd #{threadId}) LANDET! Oppdrag fullført.", color);
+        LogWithColor($"[{drone.Name}] (Tråd #{threadId}) LANDET! Oppdrag fullført.");
     }
 
-    private void LogWithColor(string message, ConsoleColor color)
+    private void LogWithColor(string message)
     {
-        Console.ForegroundColor = color;
         Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} | {message}");
-        Console.ResetColor();
     }
 }

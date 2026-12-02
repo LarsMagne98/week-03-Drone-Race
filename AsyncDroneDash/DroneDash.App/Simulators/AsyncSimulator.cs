@@ -8,14 +8,14 @@ public class AsyncSimulator
     {
         Console.WriteLine($"\n--- Starter Del B: Async Orchestration (Feilsimulering: {(simulateError ? "PÅ" : "AV")}) ---\n");
 
-        var drones = new List<(DroneModel Drone, ConsoleColor Color, int? FailAt)>
+        var drones = new List<(DroneModel Drone, int? FailAt)>
         {
-           (new DroneModel("Alpha-1", maxCheckpoints: 5, delayMs: 400), ConsoleColor.Green, null),
-           (new DroneModel("Beta-2", maxCheckpoints: 5, delayMs: 250), ConsoleColor.Yellow, simulateError ? 3 : null),
-           (new DroneModel("Charlie-3", maxCheckpoints: 5, delayMs: 600), ConsoleColor.Blue, null)
+           (new DroneModel("Alpha-1", maxCheckpoints: 5, delayMs: 400), null),
+           (new DroneModel("Beta-2", maxCheckpoints: 5, delayMs: 250), simulateError ? 3 : null),
+           (new DroneModel("Charlie-3", maxCheckpoints: 5, delayMs: 600), null)
         };
 
-        List<Task> flightTasks = drones.Select(d => FlyDroneAsync(d.Drone, d.Color, d.FailAt)).ToList();
+        List<Task> flightTasks = drones.Select(d => FlyDroneAsync(d.Drone, d.FailAt)).ToList();
 
         Task allFlights = Task.WhenAll(flightTasks);
 
@@ -23,25 +23,22 @@ public class AsyncSimulator
         {
             await allFlights;
 
-            Console.ResetColor();
             Console.WriteLine("\n--- Alle droner ferdige uten feil! ---");
         }
         catch (Exception ex)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine($"\n[ORKESTRATOR FEILMELDING]: En drone krasjet -> {ex.Message}");
 
             if (allFlights.Exception is { InnerExceptions.Count: > 1 })
             {
                 Console.WriteLine($"Totalt antall feil: {allFlights.Exception.InnerExceptions.Count}");
             }
-            Console.ResetColor();
         }
     }
 
-    private async Task FlyDroneAsync(DroneModel drone, ConsoleColor color, int? failAtCheckpoint = null)
+    private async Task FlyDroneAsync(DroneModel drone, int? failAtCheckpoint = null)
     {
-        LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.", color);
+        LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.");
 
         for (int checkpoint = 1; checkpoint <= drone.MaxCheckpoints; checkpoint++)
         {
@@ -52,15 +49,13 @@ public class AsyncSimulator
                 throw new InvalidOperationException($"KRITISK MOTORFEIL på {drone.Name} ved checkpoint {checkpoint}!");
             }
 
-            LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}", color);
+            LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}");
         }
-        LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) LANDET! Oppdrag fullført.", color);
+        LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) LANDET! Oppdrag fullført.");
     }
 
-    private void LogWithColor(string message, ConsoleColor color)
+    private void LogWithColor(string message)
     {
-        Console.ForegroundColor = color;
         Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} | {message}");
-        Console.ResetColor();
     }
 }
