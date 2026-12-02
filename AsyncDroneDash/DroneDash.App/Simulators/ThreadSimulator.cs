@@ -39,18 +39,18 @@ public class ThreadSimulator
     private void FlyDroneSync(DroneModel drone)
     {
         int threadId = Environment.CurrentManagedThreadId;
-        LogWithColor($"[{drone.Name}] (Tråd #{threadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.");
+        DroneLog($"[{drone.Name}] (Tråd #{threadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.");
 
         for (int checkpoint = 1; checkpoint <= drone.MaxCheckpoints; checkpoint++)
         {
             Thread.Sleep(drone.DelayMs);
-            LogWithColor($"[{drone.Name}] (Tråd #{threadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}");
+            DroneLog($"[{drone.Name}] (Tråd #{threadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}");
         }
 
-        LogWithColor($"[{drone.Name}] (Tråd #{threadId}) LANDET! Oppdrag fullført.");
+        DroneLog($"[{drone.Name}] (Tråd #{threadId}) LANDET! Oppdrag fullført.");
     }
 
-    private void LogWithColor(string message)
+    private void DroneLog(string message)
     {
         Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} | {message}");
     }

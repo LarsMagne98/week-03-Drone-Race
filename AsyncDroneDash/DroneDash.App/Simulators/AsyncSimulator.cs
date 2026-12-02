@@ -38,7 +38,7 @@ public class AsyncSimulator
 
     private async Task FlyDroneAsync(DroneModel drone, int? failAtCheckpoint = null)
     {
-        LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.");
+        DroneLog($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) TAR AV! Mål: {drone.MaxCheckpoints} checkpoints.");
 
         for (int checkpoint = 1; checkpoint <= drone.MaxCheckpoints; checkpoint++)
         {
@@ -49,12 +49,12 @@ public class AsyncSimulator
                 throw new InvalidOperationException($"KRITISK MOTORFEIL på {drone.Name} ved checkpoint {checkpoint}!");
             }
 
-            LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}");
+            DroneLog($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) passerte checkpoint {checkpoint}/{drone.MaxCheckpoints}");
         }
-        LogWithColor($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) LANDET! Oppdrag fullført.");
+        DroneLog($"[{drone.Name}] (Tråd #{Environment.CurrentManagedThreadId}) LANDET! Oppdrag fullført.");
     }
 
-    private void LogWithColor(string message)
+    private void DroneLog(string message)
     {
         Console.WriteLine($"{DateTime.Now:HH:mm:ss.fff} | {message}");
     }
